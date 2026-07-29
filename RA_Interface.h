@@ -378,6 +378,7 @@ extern int RA_CaptureState(char* pBuffer, int nBufferSize);
  */
 extern void RA_RestoreState(const char* pBuffer);
 
+extern bool RA_HasOnSaveState();
 
 #ifdef __cplusplus
 } /* extern "C" */

@@ -193,6 +193,11 @@ void RA_OnSaveState(const char* sFilename)
         _RA_OnSaveState(sFilename);
 }
 
+bool RA_HasOnSaveState()
+{
+    return (_RA_OnSaveState != nullptr);
+}
+
 int RA_CaptureState(char* pBuffer, int nBufferSize)
 {
     if (_RA_CaptureState != nullptr)
