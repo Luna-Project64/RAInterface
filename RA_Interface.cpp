@@ -11,6 +11,17 @@
 #define CCONV __cdecl
 #endif
 
+#ifdef DOWS
+#include "Common/StrKit.h"
+#include <msvcrt/mbstring.h>
+static inline FILE* _wfopen(const wchar_t* path, const wchar_t* fmt)
+{
+    return fopen(ToUtf8(path).c_str(), ToUtf8(fmt).c_str());
+}
+
+static inline const wchar_t* _wcserror(int err) { return L""; }
+#endif
+
 // Initialization
 static const char*  (CCONV* _RA_IntegrationVersion)() = nullptr;
 static const char*  (CCONV* _RA_HostName)() = nullptr;
@@ -554,6 +565,8 @@ static std::wstring GetIntegrationPath()
 
 #if defined(_MSC_VER) && _MSC_VER >= 1400
     wcscpy_s(&sBuffer[iIndex], sizeof(sBuffer)/sizeof(sBuffer[0]) - iIndex, L"RA_Integration.dll");
+#elif defined(DOWS)
+    wcscpy(&sBuffer[iIndex], L"libra.so");
 #else
     wcscpy(&sBuffer[iIndex], L"RA_Integration.dll");
 #endif
