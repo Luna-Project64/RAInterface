@@ -36,6 +36,15 @@ extern void RA_Init(HWND hMainHWND, int nEmulatorID, const char* sClientVersion)
 extern void RA_InitClient(HWND hMainHWND, const char* sClientName, const char* sClientVersion);
 
 /**
+ * Luna extension: provides the host's LunaWinEscapeApi table (see LunaWinEscapeApi.h) so the DLL can use
+ * native file dialogs and open URLs natively. The table must stay valid for the lifetime of the process.
+ * Should be called before RA_InitClient; it is re-sent every time the DLL is (re)loaded.
+ *
+ * @param pApi            pointer to a LunaWinEscapeApi table
+ */
+extern void RA_SetLunaWinEscapeApi(const void* pApi);
+
+/**
  * Defines callbacks that the DLL can use to interact with the client.
  *
  * @param fpUnusedIsActive  [no longer used] returns non-zero if a game is running

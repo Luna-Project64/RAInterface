@@ -66,6 +66,9 @@ static void         (CCONV* _RA_OnSaveState)(const char* sFilename) = nullptr;
 static void         (CCONV* _RA_OnLoadState)(const char* sFilename) = nullptr;
 static int          (CCONV* _RA_CaptureState)(char* pBuffer, int nBufferSize) = nullptr;
 static void         (CCONV* _RA_RestoreState)(const char* pBuffer) = nullptr;
+static void         (CCONV* _RA_LunaRegisterWinEscapeApi)(const void* pApi) = nullptr;
+
+static const void* g_pLunaWinEscapeApi = nullptr;
 
 static HINSTANCE g_hRADLL = nullptr;
 
@@ -735,6 +738,10 @@ static const char* CCONV _RA_InstallIntegration()
     _RA_OnLoadState = (void(CCONV*)(const char*))                                    GetProcAddress(g_hRADLL, "_RA_OnLoadState");
     _RA_CaptureState = (int(CCONV*)(char*, int))                                     GetProcAddress(g_hRADLL, "_RA_CaptureState");
     _RA_RestoreState = (void(CCONV*)(const char*))                                   GetProcAddress(g_hRADLL, "_RA_RestoreState");
+    _RA_LunaRegisterWinEscapeApi = (void(CCONV*)(const void*))                       GetProcAddress(g_hRADLL, "_RA_LunaRegisterWinEscapeApi");
+
+    if (_RA_LunaRegisterWinEscapeApi != nullptr && g_pLunaWinEscapeApi != nullptr)
+        _RA_LunaRegisterWinEscapeApi(g_pLunaWinEscapeApi);
 
     return _RA_IntegrationVersion ? _RA_IntegrationVersion() : "0.0";
 }
@@ -991,6 +998,14 @@ void RA_InitClient(HWND hMainHWND, const char* sClientName, const char* sClientV
     RA_InitCommon(hMainHWND, -1, sClientName, sClientVersion);
 }
 
+void RA_SetLunaWinEscapeApi(const void* pApi)
+{
+    g_pLunaWinEscapeApi = pApi;
+
+    if (_RA_LunaRegisterWinEscapeApi != nullptr && g_pLunaWinEscapeApi != nullptr)
+        _RA_LunaRegisterWinEscapeApi(g_pLunaWinEscapeApi);
+}
+
 void RA_SetUserAgentDetail(const char* sDetail)
 {
     if (_RA_SetUserAgentDetail != nullptr)
@@ -1060,6 +1075,7 @@ void RA_Shutdown()
     _RA_OnLoadState = nullptr;
     _RA_CaptureState = nullptr;
     _RA_RestoreState = nullptr;
+    _RA_LunaRegisterWinEscapeApi = nullptr;
 
     /* unload the DLL */
     if (g_hRADLL)
